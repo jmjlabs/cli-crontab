@@ -1,0 +1,25 @@
+[package]
+name = "cli-crontab"
+version = "0.1.0"
+edition = "2024"
+description = "Cron expression parser and scheduled task runner"
+license = "MIT"
+repository = "https://github.com/jmjlabs/cli-crontab"
+
+[[bin]]
+name = "cli-crontab"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+chrono = "0.4"
+
+[dev-dependencies]
+assert_cmd = "2.0"
+predicates = "3.1"
+tempfile = "3.14"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
