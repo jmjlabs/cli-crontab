@@ -1,4 +1,4 @@
-use chrono::{Datelike, DateTime, Duration, Timelike, Utc};
+use chrono::{DateTime, Datelike, Duration, Timelike, Utc};
 
 #[cfg(feature = "wasm")]
 pub mod wasm;
@@ -43,7 +43,9 @@ fn parse_field(spec: &str, min: u32, max: u32) -> Result<Vec<u32>, String> {
     for part in spec.split(',') {
         let (range_part, step) = match part.split_once('/') {
             Some((lhs, rhs)) => {
-                let s = rhs.parse::<u32>().map_err(|_| format!("invalid step '{rhs}'"))?;
+                let s = rhs
+                    .parse::<u32>()
+                    .map_err(|_| format!("invalid step '{rhs}'"))?;
                 if s == 0 {
                     return Err("cron step cannot be 0".to_string());
                 }
@@ -55,11 +57,17 @@ fn parse_field(spec: &str, min: u32, max: u32) -> Result<Vec<u32>, String> {
         let (start, end) = if range_part == "*" {
             (min, max)
         } else if let Some((a, b)) = range_part.split_once('-') {
-            let s = a.parse::<u32>().map_err(|_| format!("invalid range start '{a}'"))?;
-            let e = b.parse::<u32>().map_err(|_| format!("invalid range end '{b}'"))?;
+            let s = a
+                .parse::<u32>()
+                .map_err(|_| format!("invalid range start '{a}'"))?;
+            let e = b
+                .parse::<u32>()
+                .map_err(|_| format!("invalid range end '{b}'"))?;
             (s, e)
         } else {
-            let v = range_part.parse::<u32>().map_err(|_| format!("invalid value '{range_part}'"))?;
+            let v = range_part
+                .parse::<u32>()
+                .map_err(|_| format!("invalid value '{range_part}'"))?;
             if part.contains('/') { (v, max) } else { (v, v) }
         };
 
@@ -104,14 +112,22 @@ impl CronSchedule {
         while out.len() < count && cursor <= max_limit {
             if !self.months.contains(&cursor.month()) {
                 cursor += Duration::days(1);
-                cursor = cursor.with_hour(0).and_then(|d| d.with_minute(0)).unwrap_or(cursor);
+                cursor = cursor
+                    .with_hour(0)
+                    .and_then(|d| d.with_minute(0))
+                    .unwrap_or(cursor);
                 continue;
             }
             if !self.days_of_month.contains(&cursor.day())
-                || !self.days_of_week.contains(&cursor.weekday().num_days_from_sunday())
+                || !self
+                    .days_of_week
+                    .contains(&cursor.weekday().num_days_from_sunday())
             {
                 cursor += Duration::days(1);
-                cursor = cursor.with_hour(0).and_then(|d| d.with_minute(0)).unwrap_or(cursor);
+                cursor = cursor
+                    .with_hour(0)
+                    .and_then(|d| d.with_minute(0))
+                    .unwrap_or(cursor);
                 continue;
             }
             if !self.hours.contains(&cursor.hour()) {
@@ -158,7 +174,13 @@ mod tests {
         let base = Utc.with_ymd_and_hms(2026, 12, 14, 14, 0, 0).unwrap();
         let runs = sched.next_runs(base, 2);
         assert_eq!(runs.len(), 2);
-        assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 12, 14, 14, 30, 0).unwrap());
-        assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 12, 15, 14, 30, 0).unwrap());
+        assert_eq!(
+            runs[0],
+            Utc.with_ymd_and_hms(2026, 12, 14, 14, 30, 0).unwrap()
+        );
+        assert_eq!(
+            runs[1],
+            Utc.with_ymd_and_hms(2026, 12, 15, 14, 30, 0).unwrap()
+        );
     }
 }

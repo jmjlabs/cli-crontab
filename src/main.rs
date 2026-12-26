@@ -8,7 +8,11 @@ use clap::{Parser, Subcommand};
 use cli_crontab::parse_cron;
 
 #[derive(Parser, Debug)]
-#[command(name = "cli-crontab", version, about = "Cron expression parser, inspector, and scheduler")]
+#[command(
+    name = "cli-crontab",
+    version,
+    about = "Cron expression parser, inspector, and scheduler"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -36,7 +40,9 @@ enum Commands {
     },
 }
 
-fn parse_crontab_file(path: &str) -> Result<Vec<(String, cli_crontab::CronSchedule, String)>, String> {
+fn parse_crontab_file(
+    path: &str,
+) -> Result<Vec<(String, cli_crontab::CronSchedule, String)>, String> {
     let content = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     let mut jobs = Vec::new();
     for (idx, raw) in content.lines().enumerate() {
@@ -52,7 +58,10 @@ fn parse_crontab_file(path: &str) -> Result<Vec<(String, cli_crontab::CronSchedu
         } else {
             let parts: Vec<&str> = line.split_whitespace().collect();
             if parts.len() < 6 {
-                return Err(format!("line {}: expected 5 cron fields + command", idx + 1));
+                return Err(format!(
+                    "line {}: expected 5 cron fields + command",
+                    idx + 1
+                ));
             }
             (parts[..5].join(" "), parts[5..].join(" "))
         };
