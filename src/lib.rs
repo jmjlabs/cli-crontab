@@ -1,5 +1,8 @@
 use chrono::{Datelike, DateTime, Duration, Timelike, Utc};
 
+#[cfg(feature = "wasm")]
+pub mod wasm;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CronSchedule {
     pub minutes: Vec<u32>,

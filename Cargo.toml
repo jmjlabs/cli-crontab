@@ -6,13 +6,21 @@ description = "Cron expression parser and scheduled task runner"
 license = "MIT"
 repository = "https://github.com/jmjlabs/cli-crontab"
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [[bin]]
 name = "cli-crontab"
 path = "src/main.rs"
 
+[features]
+wasm = ["dep:wasm-bindgen"]
+
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
 chrono = "0.4"
+
+wasm-bindgen = { version = "0.2", optional = true }
 
 [dev-dependencies]
 assert_cmd = "2.0"
@@ -23,3 +31,6 @@ tempfile = "3.14"
 lto = true
 codegen-units = 1
 strip = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
