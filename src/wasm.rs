@@ -27,7 +27,7 @@ pub fn inspect_cron(expr: &str, count: usize, now_ms: f64) -> String {
     let sched = match parse_cron(expr) {
         Ok(s) => s,
         Err(e) => {
-            return format!("{\"ok\":false,\"error\":\"{}\"}", escape_json(&e));
+            return format!("{{\"ok\":false,\"error\":\"{}\"}}", escape_json(&e));
         }
     };
     let from: DateTime<Utc> = DateTime::from_timestamp_millis(now_ms as i64).unwrap_or_default();
@@ -39,7 +39,7 @@ pub fn inspect_cron(expr: &str, count: usize, now_ms: f64) -> String {
         .join(",");
     let desc = sched.describe();
     format!(
-        "{\"ok\":true,\"description\":\"{}\",\"runs\":[{}]}",
+        "{{\"ok\":true,\"description\":\"{}\",\"runs\":[{}]}}",
         escape_json(&desc),
         runs_json
     )
